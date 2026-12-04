@@ -164,7 +164,9 @@ public class Tokens extends BaseCommand {
 
     @CommandLine.Command(description = "Reveal token value for an ID (API v19+) [@|red DEPRECATED|@: use @|bold rd tokens info|@]", hidden = true)
     public void reveal(@CommandLine.Mixin RevealOption options) throws IOException, InputError {
-        getRdOutput().info("@|faint rd tokens reveal is deprecated, use: rd tokens info|@");
+        getRdOutput().info(CommandLine.Help.Ansi.AUTO.string(
+                "@|faint rd tokens reveal is deprecated, use: rd tokens info|@"
+        ));
         getInfo(options, true);
     }
 

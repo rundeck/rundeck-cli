@@ -39,6 +39,10 @@ class FormatSpec extends Specification {
         '%'   | ''  | 'a %b %c'     | [b: '\\x'] | 'a \\x '
         '%'   | ''  | 'a %b-x q'    | ['b-x': 'z'] | 'a z q'
         '%'   | ''  | 'a %b_x r'    | ['b_x': 'z'] | 'a z r'
+        '%'   | ''  | '%name'       | [name: "a\u001b @|red b|@"] | 'a @|red b|@'
+        '%'   | ''  | '%log'        | [log: "a\u001b[31mred\u001b[0m"] | 'a\u001b[31mred\u001b[0m'
+        '%'   | ''  | '%user %log'  | [user: "a\u001b", log: "b\u001b[0m"] | 'a b\u001b[0m'
+        '%'   | ''  | '%id'         | [id: "abc\u001b"] | 'abc\u001b'
 
     }
 

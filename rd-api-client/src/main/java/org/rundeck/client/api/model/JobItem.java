@@ -19,6 +19,7 @@ package org.rundeck.client.api.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import org.rundeck.client.util.DataOutput;
+import org.rundeck.client.util.TerminalText;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -72,6 +73,11 @@ public class JobItem implements DataOutput {
     }
 
     public String toBasicString() {
-        return String.format("%s %s%s", id, group != null ? group + "/" : "", name != null ? name : "");
+        return String.format(
+                "%s %s%s",
+                id,
+                group != null ? TerminalText.sanitize(group) + "/" : "",
+                name != null ? TerminalText.sanitize(name) : ""
+        );
     }
 }

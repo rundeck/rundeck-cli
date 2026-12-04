@@ -18,6 +18,7 @@ package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.rundeck.client.util.TerminalText;
 import org.rundeck.client.util.Xml;
 
 import javax.xml.bind.annotation.*;
@@ -116,7 +117,7 @@ public class ErrorResponse
     public String toString() {
         return String.format(
                 "%s%n%s",
-                getErrorMessage() != null ? getErrorMessage() : "(no message)",
+                TerminalText.sanitize(getErrorMessage() != null ? getErrorMessage() : "(no message)"),
                 toCodeString()
         );
     }

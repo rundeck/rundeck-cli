@@ -25,6 +25,7 @@ import org.rundeck.client.tool.InputError;
 import org.rundeck.client.tool.extension.BaseCommand;
 import org.rundeck.client.tool.options.*;
 import org.rundeck.client.util.Quoting;
+import org.rundeck.client.util.TerminalText;
 import org.rundeck.client.util.Util;
 import picocli.CommandLine;
 
@@ -125,7 +126,7 @@ public class Adhoc extends BaseCommand implements Callable<Integer> {
             getRdOutput().info("Started execution " + execution.toExtendedString(getRdTool().getAppConfig()));
         } else {
             if (outputFormatOption.getOutputFormat() == null) {
-                getRdOutput().info(adhocResponse.message);
+                getRdOutput().info(TerminalText.sanitize(adhocResponse.message));
             }
             Executions.outputExecutionList(
                     outputFormatOption,

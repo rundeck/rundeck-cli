@@ -17,6 +17,7 @@
 package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.rundeck.client.util.TerminalText;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.ArrayList;
@@ -128,11 +129,12 @@ public class KeyStorageItem implements Comparable<KeyStorageItem>{
     }
 
     public String toBasicString() {
+        String cleanPath = TerminalText.sanitize(path);
         boolean isDir = isDirectory();
         if (isDir) {
-            return String.format("%s/",  path);
+            return String.format("%s/", cleanPath);
         } else {
-            return String.format("%s [%s]",  path, getFileType());
+            return String.format("%s [%s]", cleanPath, getFileType());
         }
     }
 

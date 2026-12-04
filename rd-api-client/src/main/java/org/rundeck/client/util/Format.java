@@ -47,13 +47,28 @@ public class Format {
             Object result = descend(data, path);
             String replacement = "";
             if (result != null) {
-                replacement = Matcher.quoteReplacement(result.toString());
+                String text = result.toString();
+                if (shouldSanitize(path)) {
+                    text = TerminalText.sanitize(text);
+                }
+                replacement = Matcher.quoteReplacement(text);
             }
             matcher.appendReplacement(sb, replacement);
         }
         matcher.appendTail(sb);
 
         return sb.toString();
+    }
+
+    /**
+     * Log text is printed as the job wrote it. Ids, status and error codes are server-generated.
+     */
+    private static boolean shouldSanitize(final String[] path) {
+        if (path.length == 0) {
+            return false;
+        }
+        String leaf = path[path.length - 1];
+        return !"log".equals(leaf) && !TerminalText.isServerGeneratedField(leaf);
     }
 
     private static Object descend(final Map<?, ?> data, final String... found) {

@@ -53,7 +53,9 @@ public class ACLs extends BaseCommand {
     @Deprecated
     public void upload(@CommandLine.Mixin ACLNameRequiredOptions aclNameOptions, @CommandLine.Mixin ACLFileOptions aclFileOptions)
             throws IOException, InputError {
-        getRdOutput().info("@|faint rd system acls upload command is deprecated, use: rd system acls update|@");
+        getRdOutput().info(CommandLine.Help.Ansi.AUTO.string(
+                "@|faint rd system acls upload command is deprecated, use: rd system acls update|@"
+        ));
         update(aclNameOptions, aclFileOptions);
     }
 

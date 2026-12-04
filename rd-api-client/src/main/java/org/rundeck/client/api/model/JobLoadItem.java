@@ -17,6 +17,7 @@
 package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.rundeck.client.util.TerminalText;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -35,9 +36,9 @@ public class JobLoadItem extends JobItem {
             return String.format(
                     "[%s] %s%s\n\t:%s",
                     getId() != null ? getId() : "id:?",
-                    getGroup() != null ? getGroup() + "/" : "",
-                    getName() != null ? getName() : "(missing name)",
-                    getError()
+                    getGroup() != null ? TerminalText.sanitize(getGroup()) + "/" : "",
+                    getName() != null ? TerminalText.sanitize(getName()) : "(missing name)",
+                    TerminalText.sanitize(getError())
             );
         } else {
             return super.toBasicString();
