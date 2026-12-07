@@ -35,4 +35,14 @@ class TerminalTextSpec extends Specification {
             "strips c1"        | "a\u009b31m"                  | "a31m"
             "keeps markup"     | "name @|red x|@ end"          | "name @|red x|@ end"
     }
+
+    def "sanitize keeps controls when raw"() {
+        given:
+            TerminalText.setRaw(true)
+        expect:
+            TerminalText.sanitize("a\u001b[31mX") == "a\u001b[31mX"
+            TerminalText.sanitize("pre\u001b]0;owned\u0007post") == "pre\u001b]0;owned\u0007post"
+        cleanup:
+            TerminalText.setRaw(false)
+    }
 }

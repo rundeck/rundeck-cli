@@ -1,5 +1,6 @@
 package org.rundeck.client.tool
 
+import org.rundeck.client.util.TerminalText
 import picocli.CommandLine
 import spock.lang.Specification
 
@@ -67,5 +68,47 @@ class MainSpec extends Specification {
 
         cleanup:
         System.clearProperty('rd.allow.cross.origin.redirect')
+    }
+
+    def "picocli accepts --raw-output on a subcommand"() {
+        given:
+        def main = new Main()
+        def commandLine = new CommandLine(main)
+
+        when:
+        commandLine.parseArgs('jobs', 'list', '--raw-output')
+
+        then:
+        noExceptionThrown()
+        main.rawOutput == true
+    }
+
+    def "picocli accepts --raw-output before the subcommand"() {
+        given:
+        def main = new Main()
+        def commandLine = new CommandLine(main)
+
+        when:
+        commandLine.parseArgs('--raw-output', 'jobs', 'list')
+
+        then:
+        noExceptionThrown()
+        main.rawOutput == true
+    }
+
+    def "--raw-output turns off terminal sanitizing"() {
+        given:
+        TerminalText.setRaw(false)
+        def args = ['jobs', 'list', '--raw-output'] as String[]
+
+        when:
+        TerminalText.setRaw(Arrays.asList(args).contains('--raw-output'))
+
+        then:
+        TerminalText.isRaw()
+        TerminalText.sanitize('esc-test\u001b[31mX') == 'esc-test\u001b[31mX'
+
+        cleanup:
+        TerminalText.setRaw(false)
     }
 }

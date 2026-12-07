@@ -21,13 +21,34 @@ package org.rundeck.client.util;
  * Strips C0 and C1 control characters, keeping tab, newline and carriage return.
  * Picocli markup such as {@code @|...|@} is left intact; callers must not pass the result
  * through the picocli markup parser.
+ * <p>
+ * {@link #setRaw(boolean) Raw mode} skips stripping. The CLI turns it on only for {@code --raw-output}.
  */
 public final class TerminalText {
+    private static final InheritableThreadLocal<Boolean> RAW = new InheritableThreadLocal<Boolean>() {
+        @Override
+        protected Boolean initialValue() {
+            return Boolean.FALSE;
+        }
+    };
+
     private TerminalText() {
     }
 
+    /**
+     * When true, {@link #sanitize(String)} returns the text unchanged.
+     * Control characters then reach the terminal.
+     */
+    public static void setRaw(boolean raw) {
+        RAW.set(raw);
+    }
+
+    public static boolean isRaw() {
+        return Boolean.TRUE.equals(RAW.get());
+    }
+
     public static String sanitize(String value) {
-        if (value == null || value.isEmpty()) {
+        if (isRaw() || value == null || value.isEmpty()) {
             return value;
         }
         StringBuilder cleaned = new StringBuilder(value.length());

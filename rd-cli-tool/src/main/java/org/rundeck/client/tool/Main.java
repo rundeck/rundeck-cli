@@ -97,6 +97,13 @@ public class Main {
             description = "Allow cross-origin redirects to be followed with credentials (security risk)"
     )
     boolean allowCrossOriginRedirect;
+
+    @CommandLine.Option(
+            names = "--raw-output",
+            scope = CommandLine.ScopeType.INHERIT,
+            description = "Print server text without stripping control characters (security risk)"
+    )
+    boolean rawOutput;
     public static final String
             USER_AGENT =
             RundeckClient.Builder.getUserAgent("rd-cli-tool/" + org.rundeck.client.Version.VERSION);
@@ -109,6 +116,10 @@ public class Main {
         if (Arrays.asList(args).contains("--allow-cross-origin-redirect")) {
             System.setProperty("rd.allow.cross.origin.redirect", "true");
         }
+        // --raw-output is read here, before commands print, so every sanitize() call sees it.
+        // ScopeType.INHERIT lets the flag sit on a subcommand: rd jobs list --raw-output.
+        // The name is not --raw: rd run and rd retry already use that for -opt @file values.
+        TerminalText.setRaw(Arrays.asList(args).contains("--raw-output"));
         int result = -1;
         try (Rd rd = createRd()) {
             RdToolImpl rd1 = new RdToolImpl(rd);
