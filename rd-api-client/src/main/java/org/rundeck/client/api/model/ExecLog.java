@@ -17,8 +17,8 @@
 package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.rundeck.client.util.ModelMap;
 
-import java.util.HashMap;
 import java.util.Map;
 
 
@@ -52,8 +52,8 @@ public class ExecLog {
         clone.stepctx = null == stepctx && null != prev ? prev.stepctx : stepctx;
         return clone;
     }
-    public Map<String, String> toMap() {
-        HashMap<String, String> map = new HashMap<>();
+    public Map<?, ?> toMap() {
+        ModelMap map = new ModelMap();
         map.put("time", time);
         map.put("level", level);
         map.put("log", log);

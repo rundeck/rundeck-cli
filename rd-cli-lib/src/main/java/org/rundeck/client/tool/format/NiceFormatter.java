@@ -99,17 +99,16 @@ public class NiceFormatter implements OutputFormatter {
     }
 
     /**
-     * Log lines are the job's own output. Ids, status and error codes stay raw only when
-     * the map was built by a Rundeck model. Any other string, including one inside a list, is sanitized.
+     * Execution log text, ids, status and error codes stay raw only on a {@link ModelMap}.
+     * Any other string, including one inside a list or a node attribute named {@code log}, is sanitized.
      * {@link Preformatted} values were prepared by the CLI and are printed as-is.
      */
     private boolean leaveRaw(final Map map, final Object key) {
-        if ("log".equals(key)) {
-            return true;
+        if (!(map instanceof ModelMap) || !(key instanceof String)) {
+            return false;
         }
-        return map instanceof ModelMap
-                && key instanceof String
-                && TerminalText.isServerGeneratedField((String) key);
+        String name = (String) key;
+        return "log".equals(name) || TerminalText.isServerGeneratedField(name);
     }
 
     private String render(final Object o) {

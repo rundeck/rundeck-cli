@@ -20,9 +20,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Display map built by a Rundeck model. Formatters leave {@code id}, {@code status}
- * and {@code errorCode} untouched only inside this map. A plain map, such as node
- * attributes, is sanitized even when a key has one of those names.
+ * Display map built by a Rundeck model. Formatters leave {@code id}, {@code status},
+ * {@code errorCode} and execution {@code log} untouched only inside this map.
+ * A plain map, such as node attributes, is sanitized even when a key has one of those names.
  */
 public class ModelMap extends LinkedHashMap<Object, Object> {
     public ModelMap() {

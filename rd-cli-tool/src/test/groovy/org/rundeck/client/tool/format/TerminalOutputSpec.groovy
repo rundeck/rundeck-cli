@@ -40,7 +40,8 @@ class TerminalOutputSpec extends Specification {
             formatter.format(logLine) == logLine
             formatter.format([name: "a\u001b]0;x\u0007", note: "@|red n|@"]).contains("a]0;x")
             formatter.format([name: "a\u001b]0;x\u0007", note: "@|red n|@"]).contains("@|red n|@")
-            formatter.format([log: "a\u001b[31mred"]).contains("a\u001b[31mred")
+            !formatter.format([log: "a\u001b[31mred"]).contains("\u001b")
+            formatter.format(new ModelMap([log: "a\u001b[31mred"])).contains("a\u001b[31mred")
             !formatter.format([id: "abc\u001b"]).contains("abc\u001b")
             formatter.format(new ModelMap([id: "abc\u001b"])).contains("abc\u001b")
             formatter.format(["already \u001b"]).contains("already ")
@@ -58,5 +59,17 @@ class TerminalOutputSpec extends Specification {
             formatter.format([(colored): "v\u001b"]).contains("key\u001b[33m")
             formatter.format([(colored): "v\u001b"]).contains("v")
             !formatter.format([(colored): "v\u001b"]).contains("v\u001b")
+    }
+
+    def "yaml and json write preformatted keys as text"() {
+        given:
+            def plain = [(new Preformatted("policy-name")): "bad name"]
+            def colored = [(new Preformatted("policy\u001b[33m")): "bad name"]
+
+        expect:
+            new YamlFormatter().format(plain).contains("policy-name")
+            new JsonFormatter().format(plain).contains("policy-name")
+            !new YamlFormatter().format(colored).contains("Preformatted")
+            new JsonFormatter().format(colored).contains("policy")
     }
 }

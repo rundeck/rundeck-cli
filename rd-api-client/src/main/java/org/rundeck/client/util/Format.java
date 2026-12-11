@@ -61,19 +61,19 @@ public class Format {
     }
 
     /**
-     * Log text is printed as the job wrote it.
-     * Ids, status and error codes stay raw only on a {@link ModelMap}.
+     * Execution log text, ids, status and error codes stay raw only on a {@link ModelMap}.
+     * The same key on a plain map, such as a node attribute, is sanitized.
      */
     private static boolean shouldSanitize(final Map<?, ?> root, final String[] path) {
         if (path.length == 0) {
             return false;
         }
         String leaf = path[path.length - 1];
-        if ("log".equals(leaf)) {
-            return false;
-        }
         Map<?, ?> holder = mapHolding(root, path);
-        return !(holder instanceof ModelMap && TerminalText.isServerGeneratedField(leaf));
+        if (!(holder instanceof ModelMap)) {
+            return true;
+        }
+        return !"log".equals(leaf) && !TerminalText.isServerGeneratedField(leaf);
     }
 
     /**
