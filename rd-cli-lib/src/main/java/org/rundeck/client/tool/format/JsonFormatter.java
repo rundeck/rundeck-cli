@@ -1,8 +1,13 @@
 package org.rundeck.client.tool.format;
 
+import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 
+import java.io.IOException;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -11,17 +16,17 @@ public class JsonFormatter extends BaseDataOutputFormatter {
 
     public JsonFormatter() {
         super();
-        this.mapper = new ObjectMapper();
+        this.mapper = mapper();
     }
 
     public JsonFormatter(final Function<Object, Optional<Formatable>> dataFormatter) {
         super(dataFormatter);
-        this.mapper = new ObjectMapper();
+        this.mapper = mapper();
     }
 
     public JsonFormatter(final OutputFormatter base) {
         super(base);
-        this.mapper = new ObjectMapper();
+        this.mapper = mapper();
     }
 
     public JsonFormatter(
@@ -29,12 +34,44 @@ public class JsonFormatter extends BaseDataOutputFormatter {
             final Function<Object, Optional<Formatable>> dataFormatter
     ) {
         super(base, dataFormatter);
-        this.mapper = new ObjectMapper();
+        this.mapper = mapper();
     }
 
     public JsonFormatter(final ObjectMapper mapper, final OutputFormatter base) {
         super(base);
         this.mapper = mapper;
+    }
+
+    /**
+     * {@link Preformatted} is terminal text. Write it as a string so colored map keys
+     * survive {@code RD_FORMAT=json}.
+     */
+    private static ObjectMapper mapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        SimpleModule module = new SimpleModule();
+        module.addSerializer(Preformatted.class, new PreformattedSerializer(false));
+        module.addKeySerializer(Preformatted.class, new PreformattedSerializer(true));
+        mapper.registerModule(module);
+        return mapper;
+    }
+
+    private static final class PreformattedSerializer extends JsonSerializer<Preformatted> {
+        private final boolean key;
+
+        private PreformattedSerializer(boolean key) {
+            this.key = key;
+        }
+
+        @Override
+        public void serialize(Preformatted value, JsonGenerator gen, SerializerProvider serializers)
+                throws IOException
+        {
+            if (key) {
+                gen.writeFieldName(value.toString());
+            } else {
+                gen.writeString(value.toString());
+            }
+        }
     }
 
     public JsonFormatter(

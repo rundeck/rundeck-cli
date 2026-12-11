@@ -18,6 +18,7 @@ package org.rundeck.client.api.model.scheduler;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.rundeck.client.api.model.JobItem;
+import org.rundeck.client.util.ModelMap;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -77,7 +78,7 @@ public class ScheduledJobItem extends JobItem {
         HashMap<Object, Object> map = new LinkedHashMap<>();
 
 
-        HashMap<Object, Object> detail = new LinkedHashMap<>(super.toMap());
+        HashMap<Object, Object> detail = new ModelMap<>(super.toMap());
         detail.put("scheduled", scheduled);
         detail.put("scheduleEnabled", scheduleEnabled);
         detail.put("enabled", enabled);

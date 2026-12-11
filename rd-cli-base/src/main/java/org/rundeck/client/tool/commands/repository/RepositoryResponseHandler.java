@@ -19,6 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.rundeck.client.api.model.repository.ArtifactActionMessage;
 import org.rundeck.client.tool.CommandOutput;
 import org.rundeck.client.util.ServiceClient;
+import org.rundeck.client.util.TerminalText;
 
 import java.io.IOException;
 
@@ -31,13 +32,13 @@ public class RepositoryResponseHandler {
 
         if(response.isError400()) {
             ArtifactActionMessage err = mapper.readValue(response.getErrorBody().repeatBody().bytes(), ArtifactActionMessage.class);
-            err.getErrors().forEach(error -> output.error(error.getMsg()));
+            err.getErrors().forEach(error -> output.error(TerminalText.sanitize(error.getMsg())));
         } else if(response.getResponse().code() == 403) {
             output.error("Server returned a 403. Either you don't have access to the API or the repository feature is not enabled.");
         } else if(response.getResponse().code() == 404) {
             output.error("Repository is not enabled, or your Rundeck version is too old. Please ensure you are running Rundeck 3.1.0 or later");
         } else {
-            output.output(msg.getMsg());
+            output.output(TerminalText.sanitize(msg.getMsg()));
         }
     }
 }

@@ -4,6 +4,11 @@ import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.representer.Representer;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -82,6 +87,31 @@ public class YamlFormatter extends BaseDataOutputFormatter {
 
     @Override
     protected String formatObject(final Object o) {
-        return yaml.dump(o);
+        return yaml.dump(asText(o));
+    }
+
+    /**
+     * SnakeYAML cannot represent {@link Preformatted} keys. The wrapper only exists so the
+     * text formatter can keep CLI color codes, so structured output writes the text itself.
+     */
+    private static Object asText(final Object value) {
+        if (value instanceof Preformatted) {
+            return value.toString();
+        }
+        if (value instanceof Map) {
+            Map<Object, Object> copy = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+                copy.put(asText(entry.getKey()), asText(entry.getValue()));
+            }
+            return copy;
+        }
+        if (value instanceof Collection) {
+            List<Object> copy = new ArrayList<>();
+            for (Object item : (Collection<?>) value) {
+                copy.add(asText(item));
+            }
+            return copy;
+        }
+        return value;
     }
 }

@@ -1,5 +1,6 @@
 package org.rundeck.client.tool
 
+import org.rundeck.client.util.TerminalText
 import picocli.CommandLine
 import spock.lang.Specification
 
@@ -67,5 +68,69 @@ class MainSpec extends Specification {
 
         cleanup:
         System.clearProperty('rd.allow.cross.origin.redirect')
+    }
+
+    def "picocli accepts --raw-output on a subcommand"() {
+        given:
+        def main = new Main()
+        def commandLine = new CommandLine(main)
+
+        when:
+        commandLine.parseArgs('jobs', 'list', '--raw-output')
+
+        then:
+        noExceptionThrown()
+        main.rawOutput == true
+    }
+
+    def "picocli accepts --raw-output before the subcommand"() {
+        given:
+        def main = new Main()
+        def commandLine = new CommandLine(main)
+
+        when:
+        commandLine.parseArgs('--raw-output', 'jobs', 'list')
+
+        then:
+        noExceptionThrown()
+        main.rawOutput == true
+    }
+
+    def "--raw-output on a subcommand disables sanitizing"() {
+        given:
+        TerminalText.setRaw(false)
+        def main = new Main()
+        def commandLine = new CommandLine(main)
+
+        when:
+        def parsed = commandLine.parseArgs('jobs', 'list', '--raw-output')
+        Main.applyRawOutput(parsed)
+
+        then:
+        main.rawOutput
+        TerminalText.isRaw()
+        TerminalText.sanitize('esc-test\u001b[31mX') == 'esc-test\u001b[31mX'
+
+        cleanup:
+        TerminalText.setRaw(false)
+    }
+
+    def "positional --raw-output after -- does not disable sanitizing"() {
+        given:
+        TerminalText.setRaw(false)
+        def main = new Main()
+        def commandLine = new CommandLine(main)
+
+        when:
+        def parsed = commandLine.parseArgs('adhoc', '-p', 'p', '--', 'echo', '--raw-output')
+        Main.applyRawOutput(parsed)
+
+        then:
+        !main.rawOutput
+        !TerminalText.isRaw()
+        TerminalText.sanitize('a\u001bb') == 'ab'
+
+        cleanup:
+        TerminalText.setRaw(false)
     }
 }

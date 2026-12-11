@@ -17,6 +17,7 @@
 package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.rundeck.client.util.TerminalText;
 
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -60,9 +61,14 @@ public class DeleteJob {
 
     public String toBasicString() {
         if (null != getErrorCode()) {
-            return String.format("[%s] (%s) %s", getId(), getErrorCode(), getError() != null ? getError() : "");
+            return String.format(
+                    "[%s] (%s) %s",
+                    getId(),
+                    getErrorCode(),
+                    getError() != null ? TerminalText.sanitize(getError()) : ""
+            );
         } else if (null != getMessage()) {
-            return String.format("[%s] %s", getId(), getMessage());
+            return String.format("[%s] %s", getId(), TerminalText.sanitize(getMessage()));
         } else {
             return String.format("[%s]", getId());
         }

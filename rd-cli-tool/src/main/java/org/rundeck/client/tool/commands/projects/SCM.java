@@ -30,9 +30,11 @@ import org.rundeck.client.tool.options.OptionUtil;
 import org.rundeck.client.tool.options.ProjectNameOptions;
 import org.rundeck.client.tool.options.ProjectRequiredNameOptions;
 import org.rundeck.client.tool.options.VerboseOption;
+import org.rundeck.client.tool.format.AnsiPlain;
 import org.rundeck.client.tool.util.Colorz;
 import org.rundeck.client.util.Client;
 import org.rundeck.client.util.ServiceClient;
+import org.rundeck.client.util.TerminalText;
 import picocli.CommandLine;
 import retrofit2.Response;
 
@@ -168,12 +170,12 @@ public class SCM extends BaseCommand {
             getRdOutput().warning(name + " was not successful.");
         }
         if (result.message != null) {
-            getRdOutput().info("Result: " + result.message);
+            getRdOutput().info("Result: " + TerminalText.sanitize(result.message));
         }
         if (result.nextAction != null) {
-            getRdOutput().output(CommandLine.Help.Ansi.AUTO.string(
-                    "Next Action: @|green " + result.nextAction + "|@"
-            ));
+            getRdOutput().output(
+                    "Next Action: " + AnsiPlain.colorize("green", TerminalText.sanitize(result.nextAction))
+            );
         }
 
         return result.success;
@@ -271,7 +273,7 @@ public class SCM extends BaseCommand {
             getRdOutput().output(result);
             return;
         }
-        getRdOutput().output(result.title + ": " + result.description);
+        getRdOutput().output(TerminalText.sanitize(result.title) + ": " + TerminalText.sanitize(result.description));
         getRdOutput().output("Fields:");
         getRdOutput().output(result.fields.stream().map(ScmInputField::asMap).collect(Collectors.toList()));
         getRdOutput().output("Items:");
@@ -455,7 +457,7 @@ public class SCM extends BaseCommand {
                     //
                     output.error(String.format("%s failed", name));
                     if (null != error.message) {
-                        output.warning(error.message);
+                        output.warning(TerminalText.sanitize(error.message));
                     }
                     Optional<? extends Map<?, ?>> errorData = Optional.ofNullable(error.toMap());
                     errorData.ifPresent(map -> output.output(

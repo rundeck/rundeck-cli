@@ -26,6 +26,7 @@ import org.rundeck.client.api.model.ProjectItem;
 import org.rundeck.client.tool.commands.projects.*;
 import org.rundeck.client.tool.options.*;
 import org.rundeck.client.util.Format;
+import org.rundeck.client.util.TerminalText;
 
 import java.io.Console;
 import java.io.IOException;
@@ -60,7 +61,13 @@ public class Projects extends BaseCommand {
             getRdOutput().info(String.format("%d Projects:%n", body.size()));
         }
 
-        outputProjectList(body, formatOptions, verboseOption, ProjectItem::getName, ProjectItem::toMap);
+        outputProjectList(
+                body,
+                formatOptions,
+                verboseOption,
+                item -> TerminalText.sanitize(item.getName()),
+                ProjectItem::toMap
+        );
     }
 
     @CommandLine.Command(
