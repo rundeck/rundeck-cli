@@ -18,10 +18,10 @@ package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.rundeck.client.util.ModelMap;
 import org.rundeck.client.util.RdClientConfig;
 import org.rundeck.client.util.TerminalText;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -91,7 +91,7 @@ public class Execution {
     }
 
     public Map getInfoMap(RdClientConfig config)  {
-        HashMap<Object, Object> map = new HashMap<>();
+        ModelMap map = new ModelMap();
         map.put("id", getId());
         map.put("description", shortened(getDescription()));
         map.put("argstring", getArgstring());

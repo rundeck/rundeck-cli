@@ -96,17 +96,39 @@ class MainSpec extends Specification {
         main.rawOutput == true
     }
 
-    def "--raw-output turns off terminal sanitizing"() {
+    def "--raw-output on a subcommand disables sanitizing"() {
         given:
         TerminalText.setRaw(false)
-        def args = ['jobs', 'list', '--raw-output'] as String[]
+        def main = new Main()
+        def commandLine = new CommandLine(main)
 
         when:
-        TerminalText.setRaw(Arrays.asList(args).contains('--raw-output'))
+        def parsed = commandLine.parseArgs('jobs', 'list', '--raw-output')
+        Main.applyRawOutput(parsed)
 
         then:
+        main.rawOutput
         TerminalText.isRaw()
         TerminalText.sanitize('esc-test\u001b[31mX') == 'esc-test\u001b[31mX'
+
+        cleanup:
+        TerminalText.setRaw(false)
+    }
+
+    def "positional --raw-output after -- does not disable sanitizing"() {
+        given:
+        TerminalText.setRaw(false)
+        def main = new Main()
+        def commandLine = new CommandLine(main)
+
+        when:
+        def parsed = commandLine.parseArgs('adhoc', '-p', 'p', '--', 'echo', '--raw-output')
+        Main.applyRawOutput(parsed)
+
+        then:
+        !main.rawOutput
+        !TerminalText.isRaw()
+        TerminalText.sanitize('a\u001bb') == 'ab'
 
         cleanup:
         TerminalText.setRaw(false)

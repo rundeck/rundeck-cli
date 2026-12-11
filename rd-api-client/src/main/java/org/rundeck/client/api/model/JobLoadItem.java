@@ -17,11 +17,11 @@
 package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.rundeck.client.util.ModelMap;
 import org.rundeck.client.util.TerminalText;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.HashMap;
 import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -47,7 +47,7 @@ public class JobLoadItem extends JobItem {
 
     @Override
     public Map<?, ?> asMap() {
-        HashMap<Object, Object> map = new HashMap<>(toMap());
+        ModelMap map = new ModelMap(toMap());
         if (null != error) {
             map.put("error", getError());
         }

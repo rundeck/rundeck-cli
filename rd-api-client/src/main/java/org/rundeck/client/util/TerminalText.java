@@ -66,8 +66,8 @@ public final class TerminalText {
     }
 
     /**
-     * Fields Rundeck generates itself: job and execution ids, status, and API error codes.
-     * Users do not choose these values.
+     * Keys Rundeck fills in on a {@link ModelMap}: job and execution ids, status, and API error codes.
+     * The same key on any other map is user data and is sanitized.
      */
     public static boolean isServerGeneratedField(String key) {
         return "id".equals(key) || "status".equals(key) || "errorCode".equals(key);

@@ -1,5 +1,6 @@
 package org.rundeck.client.tool.format;
 
+import org.rundeck.client.util.ModelMap;
 import org.rundeck.client.util.TerminalText;
 
 import java.util.Collection;
@@ -39,7 +40,7 @@ public class NiceFormatter implements OutputFormatter {
             indent(level, render(key), sb, true);
             Object o1 = o.get(key);
 
-            String format = leaveRaw(key) ? asIs(o1) : render(o1);
+            String format = leaveRaw(o, key) ? asIs(o1) : render(o1);
 
             sb.append(keyValueSeparator);
             if(null!=format) {
@@ -86,7 +87,7 @@ public class NiceFormatter implements OutputFormatter {
         StringBuilder sb = new StringBuilder();
         for (Object o1 : o) {
             indent(level, collectionIndicator, sb, true);
-            String format = o1 instanceof String || o1 instanceof Preformatted ? asIs(o1) : render(o1);
+            String format = o1 instanceof Preformatted ? asIs(o1) : render(o1);
             if (format.contains(NL)) {
                 indent(level + 1, format, sb, false);
             } else {
@@ -98,13 +99,17 @@ public class NiceFormatter implements OutputFormatter {
     }
 
     /**
-     * User-written text is sanitized. Log lines, ids, status and error codes are not:
-     * the log is the job's own output, and the others are values Rundeck generates.
-     * A string already formatted for display is printed as-is.
+     * Log lines are the job's own output. Ids, status and error codes stay raw only when
+     * the map was built by a Rundeck model. Any other string, including one inside a list, is sanitized.
      * {@link Preformatted} values were prepared by the CLI and are printed as-is.
      */
-    private boolean leaveRaw(final Object key) {
-        return "log".equals(key) || (key instanceof String && TerminalText.isServerGeneratedField((String) key));
+    private boolean leaveRaw(final Map map, final Object key) {
+        if ("log".equals(key)) {
+            return true;
+        }
+        return map instanceof ModelMap
+                && key instanceof String
+                && TerminalText.isServerGeneratedField((String) key);
     }
 
     private String render(final Object o) {

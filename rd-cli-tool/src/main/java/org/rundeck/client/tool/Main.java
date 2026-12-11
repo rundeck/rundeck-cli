@@ -116,10 +116,6 @@ public class Main {
         if (Arrays.asList(args).contains("--allow-cross-origin-redirect")) {
             System.setProperty("rd.allow.cross.origin.redirect", "true");
         }
-        // --raw-output is read here, before commands print, so every sanitize() call sees it.
-        // ScopeType.INHERIT lets the flag sit on a subcommand: rd jobs list --raw-output.
-        // The name is not --raw: rd run and rd retry already use that for -opt @file values.
-        TerminalText.setRaw(Arrays.asList(args).contains("--raw-output"));
         int result = -1;
         try (Rd rd = createRd()) {
             RdToolImpl rd1 = new RdToolImpl(rd);
@@ -176,11 +172,26 @@ public class Main {
 
             loadCommands(rd, rd1).forEach(commandLine::addSubcommand);
 
+            // Read the parsed flag, not the raw argv. A token after -- is positional
+            // (rd adhoc -p p -- echo --raw-output) and must not disable sanitizing.
+            commandLine.setExecutionStrategy(parseResult -> {
+                applyRawOutput(parseResult);
+                return new CommandLine.RunLast().execute(parseResult);
+            });
+
             result = commandLine.execute(args);
         } catch (IOException e) {
             e.printStackTrace();
         }
         System.exit(result);
+    }
+
+    /**
+     * Turns sanitizing off only when picocli bound {@code --raw-output} on this command.
+     */
+    static void applyRawOutput(CommandLine.ParseResult parseResult) {
+        Object command = parseResult.commandSpec().userObject();
+        TerminalText.setRaw(command instanceof Main && ((Main) command).rawOutput);
     }
 
     @NotNull

@@ -16,6 +16,7 @@
 
 package org.rundeck.client.tool.format
 
+import org.rundeck.client.util.ModelMap
 import picocli.CommandLine
 import spock.lang.Specification
 
@@ -40,8 +41,12 @@ class TerminalOutputSpec extends Specification {
             formatter.format([name: "a\u001b]0;x\u0007", note: "@|red n|@"]).contains("a]0;x")
             formatter.format([name: "a\u001b]0;x\u0007", note: "@|red n|@"]).contains("@|red n|@")
             formatter.format([log: "a\u001b[31mred"]).contains("a\u001b[31mred")
-            formatter.format([id: "abc\u001b"]).contains("abc\u001b")
-            formatter.format(["already formatted \u001b"]).contains("already formatted \u001b")
+            !formatter.format([id: "abc\u001b"]).contains("abc\u001b")
+            formatter.format(new ModelMap([id: "abc\u001b"])).contains("abc\u001b")
+            formatter.format(["already \u001b"]).contains("already ")
+            !formatter.format(["already \u001b"]).contains("\u001b")
+            formatter.format([new Preformatted("keep \u001b")]).contains("keep \u001b")
+            !formatter.format([errors: ["bad\u001b"]]).contains("\u001b")
     }
 
     def "preformatted values keep cli color codes"() {

@@ -48,7 +48,7 @@ public class Format {
             String replacement = "";
             if (result != null) {
                 String text = result.toString();
-                if (shouldSanitize(path)) {
+                if (shouldSanitize(data, path)) {
                     text = TerminalText.sanitize(text);
                 }
                 replacement = Matcher.quoteReplacement(text);
@@ -61,14 +61,34 @@ public class Format {
     }
 
     /**
-     * Log text is printed as the job wrote it. Ids, status and error codes are server-generated.
+     * Log text is printed as the job wrote it.
+     * Ids, status and error codes stay raw only on a {@link ModelMap}.
      */
-    private static boolean shouldSanitize(final String[] path) {
+    private static boolean shouldSanitize(final Map<?, ?> root, final String[] path) {
         if (path.length == 0) {
             return false;
         }
         String leaf = path[path.length - 1];
-        return !"log".equals(leaf) && !TerminalText.isServerGeneratedField(leaf);
+        if ("log".equals(leaf)) {
+            return false;
+        }
+        Map<?, ?> holder = mapHolding(root, path);
+        return !(holder instanceof ModelMap && TerminalText.isServerGeneratedField(leaf));
+    }
+
+    /**
+     * The map that directly contains the leaf of the path.
+     */
+    private static Map<?, ?> mapHolding(final Map<?, ?> root, final String[] path) {
+        Map<?, ?> current = root;
+        for (int i = 0; i < path.length - 1; i++) {
+            Object next = current == null ? null : current.get(path[i]);
+            if (!(next instanceof Map)) {
+                return null;
+            }
+            current = (Map<?, ?>) next;
+        }
+        return current;
     }
 
     private static Object descend(final Map<?, ?> data, final String... found) {

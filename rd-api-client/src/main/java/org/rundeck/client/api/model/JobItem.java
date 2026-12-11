@@ -19,10 +19,9 @@ package org.rundeck.client.api.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import org.rundeck.client.util.DataOutput;
+import org.rundeck.client.util.ModelMap;
 import org.rundeck.client.util.TerminalText;
 
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Data
@@ -51,7 +50,7 @@ public class JobItem implements DataOutput {
     }
 
     public Map<Object, Object> toMap() {
-        HashMap<Object, Object> map = new LinkedHashMap<>();
+        ModelMap map = new ModelMap();
         map.put("id", getId());
         map.put("name", getName());
         if (null != getGroup()) {
