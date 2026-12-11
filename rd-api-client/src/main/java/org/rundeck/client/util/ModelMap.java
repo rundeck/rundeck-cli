@@ -24,11 +24,11 @@ import java.util.Map;
  * {@code errorCode} and execution {@code log} untouched only inside this map.
  * A plain map, such as node attributes, is sanitized even when a key has one of those names.
  */
-public class ModelMap extends LinkedHashMap<Object, Object> {
+public class ModelMap<K, V> extends LinkedHashMap<K, V> {
     public ModelMap() {
     }
 
-    public ModelMap(Map<?, ?> source) {
+    public ModelMap(Map<? extends K, ? extends V> source) {
         super(source);
     }
 }

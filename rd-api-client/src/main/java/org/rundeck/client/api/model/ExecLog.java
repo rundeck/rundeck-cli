@@ -52,8 +52,8 @@ public class ExecLog {
         clone.stepctx = null == stepctx && null != prev ? prev.stepctx : stepctx;
         return clone;
     }
-    public Map<?, ?> toMap() {
-        ModelMap map = new ModelMap();
+    public Map<String, String> toMap() {
+        ModelMap<String, String> map = new ModelMap<>();
         map.put("time", time);
         map.put("level", level);
         map.put("log", log);

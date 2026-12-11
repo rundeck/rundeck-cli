@@ -47,7 +47,7 @@ public class JobLoadItem extends JobItem {
 
     @Override
     public Map<?, ?> asMap() {
-        ModelMap map = new ModelMap(toMap());
+        ModelMap<Object, Object> map = new ModelMap<>(toMap());
         if (null != error) {
             map.put("error", getError());
         }

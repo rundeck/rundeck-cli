@@ -50,7 +50,7 @@ public class JobItem implements DataOutput {
     }
 
     public Map<Object, Object> toMap() {
-        ModelMap map = new ModelMap();
+        ModelMap<Object, Object> map = new ModelMap<>();
         map.put("id", getId());
         map.put("name", getName());
         if (null != getGroup()) {

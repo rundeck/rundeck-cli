@@ -78,7 +78,7 @@ public class ScheduledJobItem extends JobItem {
         HashMap<Object, Object> map = new LinkedHashMap<>();
 
 
-        HashMap<Object, Object> detail = new ModelMap(super.toMap());
+        HashMap<Object, Object> detail = new ModelMap<>(super.toMap());
         detail.put("scheduled", scheduled);
         detail.put("scheduleEnabled", scheduleEnabled);
         detail.put("enabled", enabled);

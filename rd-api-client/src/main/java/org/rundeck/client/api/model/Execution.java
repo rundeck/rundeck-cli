@@ -91,7 +91,7 @@ public class Execution {
     }
 
     public Map getInfoMap(RdClientConfig config)  {
-        ModelMap map = new ModelMap();
+        ModelMap<Object, Object> map = new ModelMap<>();
         map.put("id", getId());
         map.put("description", shortened(getDescription()));
         map.put("argstring", getArgstring());
