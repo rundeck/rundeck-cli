@@ -127,7 +127,9 @@ public class ACLs extends BaseCommand {
     @CommandLine.Command(description = "Upload a project ACL definition. [@|red DEPRECATED|@: use @|bold rd projects acls update|@]", hidden = true)
     @Deprecated
     public void upload(@CommandLine.Mixin ACLNameRequiredOptions nameOptions, @CommandLine.Mixin ACLFileOptions fileOptions, @CommandLine.Mixin ProjectRequiredNameOptions projectNameOptions) throws IOException, InputError {
-        getRdOutput().info("@|faint rd projects acls upload command is deprecated, use: rd projects acls update|@");
+        getRdOutput().info(CommandLine.Help.Ansi.AUTO.string(
+                "@|faint rd projects acls upload command is deprecated, use: rd projects acls update|@"
+        ));
         update(nameOptions, fileOptions, projectNameOptions);
     }
 

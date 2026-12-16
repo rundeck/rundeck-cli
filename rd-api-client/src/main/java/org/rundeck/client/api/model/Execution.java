@@ -18,9 +18,10 @@ package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.rundeck.client.util.ModelMap;
 import org.rundeck.client.util.RdClientConfig;
+import org.rundeck.client.util.TerminalText;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -48,9 +49,9 @@ public class Execution {
     public String toBasicString() {
         String desc = getBasicDescription();
         if (null != desc) {
-            return String.format("[%s] %s <%s>", id, desc, permalink);
+            return String.format("[%s] %s <%s>", id, desc, TerminalText.sanitize(permalink));
         }
-        return String.format("[%s] <%s>", id, permalink);
+        return String.format("[%s] <%s>", id, TerminalText.sanitize(permalink));
     }
 
     public String toExtendedString(RdClientConfig config) {
@@ -60,7 +61,7 @@ public class Execution {
                 status,
                 null != dateStarted ? dateStarted.format(config.getDateFormat()) : "-",
                 null != dateEnded ? dateEnded.format(config.getDateFormat()) : "-",
-                permalink,
+                TerminalText.sanitize(permalink),
                 null != getJob() ? "job" : "adhoc",
                 getBasicDescription()
         );
@@ -77,19 +78,20 @@ public class Execution {
         if (null == description) {
             return "";
         }
-        if (description.indexOf("\n") > 0) {
-            String[] list = description.split("\\r?\\n");
+        String clean = TerminalText.sanitize(description);
+        if (clean.indexOf("\n") > 0) {
+            String[] list = clean.split("\\r?\\n");
             if (list.length > 1) {
                 return String.format("%s (%d more lines)", list[0], list.length - 1);
             } else {
                 return list[0];
             }
         }
-        return description;
+        return clean;
     }
 
     public Map getInfoMap(RdClientConfig config)  {
-        HashMap<Object, Object> map = new HashMap<>();
+        ModelMap<Object, Object> map = new ModelMap<>();
         map.put("id", getId());
         map.put("description", shortened(getDescription()));
         map.put("argstring", getArgstring());

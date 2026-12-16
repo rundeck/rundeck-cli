@@ -1,5 +1,8 @@
 package org.rundeck.client.tool.format;
 
+import org.rundeck.client.util.ModelMap;
+import org.rundeck.client.util.TerminalText;
+
 import java.util.Collection;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -34,10 +37,10 @@ public class NiceFormatter implements OutputFormatter {
     private String formatMap(final Map o, final int level) {
         StringBuilder sb = new StringBuilder();
         for (Object key : o.keySet()) {
-            indent(level, format(key), sb, true);
+            indent(level, render(key), sb, true);
             Object o1 = o.get(key);
 
-            String format = format(o1);
+            String format = leaveRaw(o, key) ? asIs(o1) : render(o1);
 
             sb.append(keyValueSeparator);
             if(null!=format) {
@@ -84,7 +87,7 @@ public class NiceFormatter implements OutputFormatter {
         StringBuilder sb = new StringBuilder();
         for (Object o1 : o) {
             indent(level, collectionIndicator, sb, true);
-            String format = format(o1);
+            String format = o1 instanceof Preformatted ? asIs(o1) : render(o1);
             if (format.contains(NL)) {
                 indent(level + 1, format, sb, false);
             } else {
@@ -93,6 +96,39 @@ public class NiceFormatter implements OutputFormatter {
             sb.append(NL);
         }
         return sb.toString();
+    }
+
+    /**
+     * Execution log text, ids, status and error codes stay raw only on a {@link ModelMap}.
+     * Any other string, including one inside a list or a node attribute named {@code log}, is sanitized.
+     * {@link Preformatted} values were prepared by the CLI and are printed as-is.
+     */
+    private boolean leaveRaw(final Map map, final Object key) {
+        if (!(map instanceof ModelMap) || !(key instanceof String)) {
+            return false;
+        }
+        String name = (String) key;
+        return "log".equals(name) || TerminalText.isServerGeneratedField(name);
+    }
+
+    private String render(final Object o) {
+        if (o instanceof Preformatted) {
+            return o.toString();
+        }
+        if (o instanceof String) {
+            return TerminalText.sanitize((String) o);
+        }
+        return format(o);
+    }
+
+    private String asIs(final Object o) {
+        if (o == null) {
+            return null;
+        }
+        if (o instanceof String || o instanceof Preformatted) {
+            return o.toString();
+        }
+        return format(o);
     }
 
     public String getCollectionIndicator() {

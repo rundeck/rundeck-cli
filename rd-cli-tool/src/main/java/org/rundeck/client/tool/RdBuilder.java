@@ -1,11 +1,11 @@
 package org.rundeck.client.tool;
 
+import org.rundeck.client.tool.format.AnsiPlain;
 import org.rundeck.client.tool.format.FormattedOutput;
 import org.rundeck.client.tool.format.NiceFormatter;
 import org.rundeck.client.tool.format.OutputFormatter;
 import org.rundeck.client.tool.output.ChannelOutput;
 import org.rundeck.client.tool.output.SystemOutput;
-import picocli.CommandLine;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -205,14 +205,10 @@ public class RdBuilder {
 
         private String toAnsi(Object output, String color) {
             String out = output.toString();
-            boolean hasColor = out.contains("@|") || out.contains("|@");
-            if (hasColor) {
-                return CommandLine.Help.Ansi.AUTO.string(out);
-            } else if (color != null) {
-                return CommandLine.Help.Ansi.AUTO.string(("@|" + color + " " + out + "|@"));
-            } else {
-                return out;
+            if (color != null) {
+                return AnsiPlain.colorize(color, out);
             }
+            return out;
         }
 
         @Override

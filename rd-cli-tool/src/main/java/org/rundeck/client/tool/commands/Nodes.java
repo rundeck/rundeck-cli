@@ -18,6 +18,7 @@ package org.rundeck.client.tool.commands;
 
 
 import org.rundeck.client.tool.InputError;
+import org.rundeck.client.util.TerminalText;
 import org.rundeck.client.api.model.ProjectNode;
 import org.rundeck.client.tool.extension.BaseCommand;
 import org.rundeck.client.tool.options.NodeFilterOptions;
@@ -61,7 +62,7 @@ public class Nodes extends BaseCommand {
         } else if (nodeOutputFormatOption.isVerbose()) {
             field = ProjectNode::getAttributes;
         } else {
-            field = ProjectNode::getName;
+            field = node -> TerminalText.sanitize(node.getName());
         }
         getRdOutput().output(body.values().stream().map(field).collect(Collectors.toList()));
     }

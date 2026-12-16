@@ -47,13 +47,48 @@ public class Format {
             Object result = descend(data, path);
             String replacement = "";
             if (result != null) {
-                replacement = Matcher.quoteReplacement(result.toString());
+                String text = result.toString();
+                if (shouldSanitize(data, path)) {
+                    text = TerminalText.sanitize(text);
+                }
+                replacement = Matcher.quoteReplacement(text);
             }
             matcher.appendReplacement(sb, replacement);
         }
         matcher.appendTail(sb);
 
         return sb.toString();
+    }
+
+    /**
+     * Execution log text, ids, status and error codes stay raw only on a {@link ModelMap}.
+     * The same key on a plain map, such as a node attribute, is sanitized.
+     */
+    private static boolean shouldSanitize(final Map<?, ?> root, final String[] path) {
+        if (path.length == 0) {
+            return false;
+        }
+        String leaf = path[path.length - 1];
+        Map<?, ?> holder = mapHolding(root, path);
+        if (!(holder instanceof ModelMap)) {
+            return true;
+        }
+        return !"log".equals(leaf) && !TerminalText.isServerGeneratedField(leaf);
+    }
+
+    /**
+     * The map that directly contains the leaf of the path.
+     */
+    private static Map<?, ?> mapHolding(final Map<?, ?> root, final String[] path) {
+        Map<?, ?> current = root;
+        for (int i = 0; i < path.length - 1; i++) {
+            Object next = current == null ? null : current.get(path[i]);
+            if (!(next instanceof Map)) {
+                return null;
+            }
+            current = (Map<?, ?>) next;
+        }
+        return current;
     }
 
     private static Object descend(final Map<?, ?> data, final String... found) {

@@ -97,6 +97,13 @@ public class Main {
             description = "Allow cross-origin redirects to be followed with credentials (security risk)"
     )
     boolean allowCrossOriginRedirect;
+
+    @CommandLine.Option(
+            names = "--raw-output",
+            scope = CommandLine.ScopeType.INHERIT,
+            description = "Print server text without stripping control characters (security risk)"
+    )
+    boolean rawOutput;
     public static final String
             USER_AGENT =
             RundeckClient.Builder.getUserAgent("rd-cli-tool/" + org.rundeck.client.Version.VERSION);
@@ -165,11 +172,26 @@ public class Main {
 
             loadCommands(rd, rd1).forEach(commandLine::addSubcommand);
 
+            // Read the parsed flag, not the raw argv. A token after -- is positional
+            // (rd adhoc -p p -- echo --raw-output) and must not disable sanitizing.
+            commandLine.setExecutionStrategy(parseResult -> {
+                applyRawOutput(parseResult);
+                return new CommandLine.RunLast().execute(parseResult);
+            });
+
             result = commandLine.execute(args);
         } catch (IOException e) {
             e.printStackTrace();
         }
         System.exit(result);
+    }
+
+    /**
+     * Turns sanitizing off only when picocli bound {@code --raw-output} on this command.
+     */
+    static void applyRawOutput(CommandLine.ParseResult parseResult) {
+        Object command = parseResult.commandSpec().userObject();
+        TerminalText.setRaw(command instanceof Main && ((Main) command).rawOutput);
     }
 
     @NotNull

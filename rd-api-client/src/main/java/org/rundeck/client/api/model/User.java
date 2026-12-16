@@ -16,6 +16,7 @@
 package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.rundeck.client.util.TerminalText;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -97,7 +98,10 @@ public class User {
     }
 
     public String toBasicString(){
-        return String.format("%s: name [%s], last Name [%s], email [%s]",login,hasFirstName()?firstName:"",
-                hasLastName()?lastName:"",hasEmail()?email:"");
+        return String.format("%s: name [%s], last Name [%s], email [%s]",
+                TerminalText.sanitize(login),
+                hasFirstName() ? TerminalText.sanitize(firstName) : "",
+                hasLastName() ? TerminalText.sanitize(lastName) : "",
+                hasEmail() ? TerminalText.sanitize(email) : "");
     }
 }

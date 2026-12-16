@@ -17,7 +17,9 @@
 package org.rundeck.client.tool.util;
 
 
-import picocli.CommandLine;
+import org.rundeck.client.tool.format.AnsiPlain;
+import org.rundeck.client.tool.format.Preformatted;
+import org.rundeck.client.util.TerminalText;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -45,17 +47,18 @@ public class Colorz {
                 subcolors = new String[colors.length - 1];
                 System.arraycopy(colors, 1, subcolors, 0, subcolors.length);
             }
-            result.put(
-                    keyColor != null ? CommandLine.Help.Ansi.AUTO.string("@|" + keyColor + " " + k.toString() + "|@") : k,
-
-                    value instanceof Map && subcolors != null
-                    ? colorizeMapRecurse(
-                            (Map) value,
-                            subcolors
-                    )
-
-                    : value
-            );
+            Object renderedKey = keyColor != null
+                    ? new Preformatted(AnsiPlain.colorize(keyColor, TerminalText.sanitize(String.valueOf(k))))
+                    : k instanceof String ? TerminalText.sanitize((String) k) : k;
+            Object renderedValue;
+            if (value instanceof Map && subcolors != null) {
+                renderedValue = colorizeMapRecurse((Map) value, subcolors);
+            } else if (value instanceof String) {
+                renderedValue = TerminalText.sanitize((String) value);
+            } else {
+                renderedValue = value;
+            }
+            result.put(renderedKey, renderedValue);
         });
         return result;
     }

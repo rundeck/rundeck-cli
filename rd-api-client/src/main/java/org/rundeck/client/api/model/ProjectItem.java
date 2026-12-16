@@ -17,6 +17,7 @@
 package org.rundeck.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import org.rundeck.client.util.TerminalText;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.HashMap;
@@ -81,10 +82,11 @@ public class ProjectItem {
         return detail;
     }
     public String toBasicString() {
+        String cleanDescription = TerminalText.sanitize(description);
         return String.format(
                 "%s%s",
-                name,
-                description != null && !"".equals(description.trim()) ? ": " + description : ""
+                TerminalText.sanitize(name),
+                cleanDescription != null && !"".equals(cleanDescription.trim()) ? ": " + cleanDescription : ""
         );
     }
 
